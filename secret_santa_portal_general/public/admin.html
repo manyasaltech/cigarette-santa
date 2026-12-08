@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#06150f" />
+  <title>North Pole Command — Secret Santa Admin</title>
+  <link rel="stylesheet" href="/styles/theme.css" />
+  <link rel="stylesheet" href="/styles/admin.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <div class="fairy-garland" aria-hidden="true"></div>
+
+    <main class="admin-shell">
+      <!-- AUTH GATE (shown when not signed in) -->
+      <section id="gate-section" class="gate-wrap hidden">
+        <div class="gate-card">
+          <div class="gate-header">
+            <span class="eyebrow-pill">&#128274; Secured Organizer Portal</span>
+            <h1 class="display-title">Council of Five</h1>
+            <p>Protected by server-side sessions, CSRF tokens, and a hard cap of 5 seats (1 Head Admin + up to 4 Sub-Moderators).</p>
+          </div>
+
+          <div class="seat-meter">
+            <div class="seat-meter-top">
+              <span>Admin Seats Occupied</span>
+              <strong id="gate-seat-label" style="color: var(--gold-bright);">0 / 5 Seats</strong>
+            </div>
+            <div id="gate-seat-pips" class="seat-pips" aria-hidden="true"></div>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button id="tab-login-btn" type="button" class="auth-tab active">Sign In</button>
+            <button id="tab-register-btn" type="button" class="auth-tab">Claim Seat</button>
+          </div>
+
+          <form id="login-form">
+            <div class="dark-field">
+              <label for="login-email">Admin Email</label>
+              <input id="login-email" type="email" class="dark-input" placeholder="host@example.com" autocomplete="email" required />
+            </div>
+            <div class="dark-field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" class="dark-input" placeholder="Enter your password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 6px;">
+              Enter Admin Atelier
+            </button>
+          </form>
+
+          <form id="register-form" class="hidden">
+            <div id="seats-full-notice" class="gate-error hidden">
+              All 5 admin seats are currently filled. The Head Admin must dismiss a sub-moderator before anyone else can join.
+            </div>
+            <div id="reg-closed-notice" class="gate-error hidden">
+              Invite self-registration is currently disabled by the Head Admin. Ask the Head Admin to add your Sub-Moderator account directly.
+            </div>
+            <div class="dark-field">
+              <label for="reg-name">Your Name</label>
+              <input id="reg-name" type="text" class="dark-input" placeholder="e.g. Alex Rivera" maxlength="80" required />
+            </div>
+            <div class="dark-field">
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" class="dark-input" placeholder="alex@example.com" maxlength="160" autocomplete="email" required />
+            </div>
+            <div class="dark-field">
+              <label for="reg-password">Password (min 8 chars)</label>
+              <input id="reg-password" type="password" class="dark-input" placeholder="Create a strong password" minlength="8" autocomplete="new-password" required />
+            </div>
+            <div class="dark-field">
+              <label for="reg-invite">Admin Setup / Sub-Admin Invite Code</label>
+              <input id="reg-invite" type="text" class="dark-input" placeholder="HEAD-... or SUB-..." required />
+            </div>
+            <button id="reg-submit-btn" type="submit" class="btn btn-crimson" style="width: 100%; margin-top: 6px;">
+              Claim Admin Seat
+            </button>
+            <div id="first-setup-hint" class="setup-hint hidden">
+              <strong>Head Admin Setup (Seat 1 of 5):</strong> Enter the setup invite code printed in your server terminal or <code>data/admin-invite.txt</code> to claim the Head Admin role.
+            </div>
+          </form>
+
+          <div id="gate-error" class="gate-error hidden" role="alert"></div>
+
+          <div style="margin-top: 20px; text-align: center;">
+            <a href="/" style="color: var(--ink-muted); font-size: 0.84rem; text-decoration: none;">
+              &larr; Back to Public User Page
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD (shown ONLY after authentication) -->
+      <section id="dashboard-section" class="hidden">
+        <header class="admin-topbar">
+          <div class="topbar-left">
+            <h1 id="dash-event-title" class="display-title">North Pole Secret Santa 2026</h1>
+            <div class="topbar-meta">
+              <span>Signed in as <strong id="dash-admin-name" style="color: var(--gold-bright);">Admin</strong></span>
+              <span id="dash-role-pill" class="tag-badge gold">Head Admin</span>
+              <span id="dash-seat-pill" class="seat-pill">0 / 5 Seats</span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button id="copy-share-link-btn" type="button" class="btn btn-ghost btn-sm">
+              &#128279; Copy User Link
+            </button>
+            <a href="/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+              User Page
+            </a>
+            <button id="refresh-btn" type="button" class="btn btn-ghost btn-sm">
+              Refresh
+            </button>
+            <button id="logout-btn" type="button" class="btn btn-danger-outline btn-sm">
+              Sign Out
+            </button>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card highlight-gold">
+            <div class="stat-label">Active Entries</div>
+            <div id="stat-active" class="stat-value">0</div>
+            <div id="stat-active-sub" class="stat-sub">Ready for Secret Santa pool</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total &amp; Junk Removed</div>
+            <div id="stat-total" class="stat-value">0</div>
+            <div id="stat-junk-sub" class="stat-sub">0 in junk bin &bull; 0 flagged</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pairing Status</div>
+            <div id="stat-draw" class="stat-value" style="font-size: 1.55rem; padding-top: 8px;">Not Drawn</div>
+            <div id="stat-draw-sub" class="stat-sub">Run Randomise &amp; Select when ready</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Admin Access Limit</div>
+            <div id="stat-seats" class="stat-value">0 / 5</div>
+            <div id="stat-seats-sub" class="stat-sub">1 Head Admin + 4 Sub-Moderators</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Admin sections">
+          <button type="button" class="nav-tab active" data-tab="entries">
+            Entries &amp; Junk Cleaner
+            <span id="tab-badge-entries" class="count-badge">0</span>
+          </button>
+          <button id="nav-tab-draw" type="button" class="nav-tab" data-tab="draw">
+            Randomise &amp; Pairs
+            <span id="tab-badge-pairs" class="count-badge">0</span>
+          </button>
+          <button id="nav-tab-council" type="button" class="nav-tab" data-tab="council">
+            Admin Council (Max 5)
+            <span id="tab-badge-seats" class="count-badge">0/5</span>
+          </button>
+          <button id="nav-tab-settings" type="button" class="nav-tab" data-tab="settings">
+            Event Settings
+          </button>
+        </nav>
+
+        <!-- TAB 1: ENTRIES & JUNK CLEANER -->
+        <section id="panel-entries" class="panel">
+          <div class="panel-toolbar">
+            <div class="toolbar-group">
+              <div class="subfilter-pills" role="group" aria-label="Filter entries">
+                <button type="button" class="subfilter-btn active" data-filter="active">Active</button>
+                <button type="button" class="subfilter-btn" data-filter="flagged">Possible Junk</button>
+                <button type="button" class="subfilter-btn" data-filter="junk">Junk Bin</button>
+                <button type="button" class="subfilter-btn" data-filter="all">All</button>
+              </div>
+              <input id="entries-search" type="search" class="search-input" placeholder="Search name, contact, wishlist, receipt..." />
+            </div>
+
+            <div class="toolbar-group">
+              <button id="select-flagged-btn" type="button" class="btn btn-ghost btn-sm">
+                Select Flagged
+              </button>
+              <button id="bulk-junk-btn" type="button" class="btn btn-danger-outline btn-sm">
+                Move Selected to Junk
+              </button>
+              <button id="bulk-restore-btn" type="button" class="btn btn-ghost btn-sm hidden">
+                Restore Selected
+              </button>
+              <button id="purge-junk-btn" type="button" class="btn btn-danger-outline btn-sm hidden">
+                Empty Junk Bin
+              </button>
+              <button id="open-add-entry-btn" type="button" class="btn btn-gold btn-sm">
+                + Add Entry
+              </button>
+            </div>
+          </div>
+
+          <div id="entries-list" class="entries-list"></div>
+        </section>
+
+        <!-- TAB 2: RANDOMISE & PAIRS -->
+        <section id="panel-draw" class="panel hidden">
+          <div class="draw-hero">
+            <div>
+              <h2>Secret Santa Pairing Studio</h2>
+              <p>Randomly pairs every active participant into a closed gift loop. Participants never see matches.</p>
+            </div>
+            <div class="toolbar-group">
+              <label class="checkbox-inline">
+                <input id="avoid-mutual-checkbox" type="checkbox" checked />
+                Prevent mutual A &harr; B swaps
+              </label>
+              <button id="randomise-btn" type="button" class="btn btn-crimson">
+                &#127922; Randomise &amp; Select Pairs
+              </button>
+            </div>
+          </div>
+
+          <div id="draw-stale-banner" class="stale-banner hidden">
+            <strong>Pool Changed:</strong> Entries were added, marked as junk, or exclusions changed after the last draw. Click <strong>Randomise &amp; Select Pairs</strong> to update!
+          </div>
+
+          <div class="panel-toolbar">
+            <div class="toolbar-group">
+              <span id="draw-meta-text" style="font-size: 0.88rem; color: var(--ink-muted);">
+                No draw generated yet.
+              </span>
+            </div>
+            <div class="toolbar-group">
+              <button id="hide-reveal-btn" type="button" class="btn btn-ghost btn-sm hidden">
+                &#128274; Seal Pairs Again
+              </button>
+              <button id="toggle-blur-btn" type="button" class="btn btn-ghost btn-sm hidden">
+                &#128584; Hide Receiver Names
+              </button>
+              <button id="toggle-lock-btn" type="button" class="btn btn-ghost btn-sm">
+                &#128275; Lock Draw
+              </button>
+              <span id="draw-lock-readonly" class="tag-badge gold hidden">Locked by Head Admin</span>
+              <button id="export-csv-btn" type="button" class="btn btn-gold btn-sm hidden">
+                &#11015; Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Exclusion Rules Box -->
+          <div style="margin-bottom: 20px; padding: 15px; border-radius: 14px; background: rgba(255,255,255,0.035); border: 1px solid rgba(217,178,95,0.18);">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+              <strong style="font-size: 0.92rem; color: var(--gold-bright);">Optional Pairing Exclusions (e.g. partners / siblings)</strong>
+              <span style="font-size: 0.8rem; color: var(--ink-muted);">Exclusions are respected during Randomise &amp; Select.</span>
+            </div>
+            <form id="exclusion-form" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <select id="ex-giver" class="dark-select" style="flex: 1; min-width: 160px;"></select>
+              <span style="color: var(--ink-muted); font-size: 0.86rem;">cannot get</span>
+              <select id="ex-blocked" class="dark-select" style="flex: 1; min-width: 160px;"></select>
+              <label class="checkbox-inline">
+                <input id="ex-mutual" type="checkbox" checked />
+                Both ways
+              </label>
+              <button type="submit" class="btn btn-ghost btn-sm">Add Rule</button>
+            </form>
+            <div id="exclusions-list" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;"></div>
+          </div>
+
+          <!-- Secret Reveal Gate (shown when draw exists and is sealed) -->
+          <div id="reveal-gate-card" class="council-box hidden" style="text-align: center; padding: 28px 20px; margin-bottom: 18px; border-color: rgba(242, 213, 138, 0.42);">
+            <span class="eyebrow-pill">&#128274; Main Admin Secret Code Required</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.7rem; margin: 12px 0 6px; color: #fff6e3;">
+              Assigned Pairs Are Sealed
+            </h3>
+            <p style="margin: 0 auto 18px; max-width: 500px; color: var(--ink-muted); font-size: 0.9rem;">
+              Enter your <strong>Secret Reveal Code</strong> to unlock and view who got whom. (Your initial code is in your terminal / <code>data/admin-invite.txt</code>, or customize it under Event Settings.)
+            </p>
+            <form id="reveal-secret-form" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 460px; margin: 0 auto;">
+              <input id="reveal-secret-input" type="password" class="dark-input" style="flex: 1; min-width: 210px;" placeholder="Enter Secret Reveal Code..." required />
+              <button id="reveal-submit-btn" type="submit" class="btn btn-gold">
+                Unlock Assigned Pairs
+              </button>
+            </form>
+            <div id="reveal-error" class="gate-error hidden" style="max-width: 460px; margin: 12px auto 0;"></div>
+          </div>
+
+          <div id="pairings-grid" class="pair-grid"></div>
+        </section>
+
+        <!-- TAB 3: ADMIN COUNCIL (MAX 5) -->
+        <section id="panel-council" class="panel hidden">
+          <div class="split-grid">
+            <div>
+              <h2 style="font-family: var(--font-display); font-size: 1.65rem; margin: 0 0 6px; color: #fff6e3;">
+                Admin Council (<span id="council-count-title">0 / 5</span>)
+              </h2>
+              <p id="council-subtitle" style="margin: 0 0 16px; color: var(--ink-muted); font-size: 0.88rem;">
+                Strictly capped at 5 seats: 1 Head Admin and up to 4 Sub-Moderators.
+              </p>
+              <div id="seats-list"></div>
+
+              <!-- Security Audit Log (Head Admin only) -->
+              <div id="audit-log-section" class="council-box hidden" style="margin-top: 18px;">
+                <h3 style="font-family: var(--font-display); font-size: 1.38rem; margin: 0 0 8px; color: var(--gold-bright);">
+                  Security Audit Log
+                </h3>
+                <p style="margin: 0 0 12px; color: var(--ink-muted); font-size: 0.82rem;">
+                  Recent logins, failed attempts, moderator changes, entry removals, and draws.
+                </p>
+                <div id="audit-logs-list" class="audit-list"></div>
+              </div>
+            </div>
+
+            <!-- Head Admin Controls (Add Sub-Moderator + Invite Code) -->
+            <div id="head-admin-council-controls">
+              <div class="council-box">
+                <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 6px; color: var(--gold-bright);">
+                  Add Sub-Moderator Directly
+                </h3>
+                <p style="margin: 0 0 14px; color: var(--ink-muted); font-size: 0.85rem;">
+                  As Head Admin, create a Sub-Moderator seat directly (up to 5 admins total). Sub-moderators can remove junk entries and run unlocked draws, but cannot dismiss or add admins.
+                </p>
+                <form id="add-moderator-form">
+                  <div class="dark-field">
+                    <label for="mod-name">Sub-Moderator Name</label>
+                    <input id="mod-name" type="text" class="dark-input" placeholder="e.g. Jordan Lee" maxlength="80" required />
+                  </div>
+                  <div class="dark-field">
+                    <label for="mod-email">Email</label>
+                    <input id="mod-email" type="email" class="dark-input" placeholder="jordan@example.com" maxlength="160" required />
+                  </div>
+                  <div class="dark-field">
+                    <label for="mod-password">Temporary Password (min 8 chars)</label>
+                    <input id="mod-password" type="password" class="dark-input" placeholder="Share securely with them" minlength="8" required />
+                  </div>
+                  <button id="add-mod-submit-btn" type="submit" class="btn btn-gold btn-sm" style="width: 100%;">
+                    + Add Sub-Moderator Seat
+                  </button>
+                </form>
+              </div>
+
+              <div class="council-box">
+                <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 6px; color: var(--gold-bright);">
+                  Sub-Admin Invite Code (Seats 2–5)
+                </h3>
+                <p style="margin: 0 0 12px; color: var(--ink-muted); font-size: 0.85rem;">
+                  Share this separate code only with your up to 4 Sub-Admins so they can claim Seats 2–5—or turn self-registration off completely.
+                </p>
+                <div style="margin-bottom: 12px;">
+                  <label class="checkbox-inline">
+                    <input id="toggle-invite-reg-checkbox" type="checkbox" checked />
+                    Allow sub-moderators to claim seats via Invite Code
+                  </label>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                  <input id="invite-code-display" type="password" readonly class="dark-input" style="font-family: monospace; letter-spacing: 0.06em;" />
+                  <button id="toggle-invite-btn" type="button" class="btn btn-ghost btn-sm">Show</button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <button id="copy-invite-btn" type="button" class="btn btn-gold btn-sm">Copy Code</button>
+                  <button id="rotate-invite-btn" type="button" class="btn btn-danger-outline btn-sm">Rotate Code</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Moderator Read-only Info Box -->
+            <div id="moderator-council-note" class="council-box hidden">
+              <h3 style="font-family: var(--font-display); font-size: 1.45rem; margin: 0 0 8px; color: var(--gold-bright);">
+                Sub-Moderator Permissions
+              </h3>
+              <p style="margin: 0; color: var(--ink-muted); font-size: 0.88rem; line-height: 1.6;">
+                You hold a <strong>Sub-Moderator</strong> seat. You can inspect submissions, remove junk or duplicate entries, add exclusion rules, and run Secret Santa draws (unless locked). Adding or dismissing admins, rotating invite codes, locking draws, and changing global event settings are restricted exclusively to the <strong>Head Admin</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: EVENT SETTINGS (HEAD ADMIN ONLY) -->
+        <section id="panel-settings" class="panel hidden">
+          <h2 style="font-family: var(--font-display); font-size: 1.65rem; margin: 0 0 6px; color: #fff6e3;">
+            Public User Page Settings
+          </h2>
+          <p style="margin: 0 0 18px; color: var(--ink-muted); font-size: 0.88rem;">
+            Only the Head Admin can customize what participants see on the shareable Secret Santa link.
+          </p>
+
+          <form id="settings-form" style="max-width: 680px;">
+            <div class="dark-field">
+              <label for="set-title">Event Title</label>
+              <input id="set-title" type="text" class="dark-input" maxlength="120" required />
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+              <div class="dark-field">
+                <label for="set-budget">Suggested Gift Budget</label>
+                <input id="set-budget" type="text" class="dark-input" maxlength="60" />
+              </div>
+              <div class="dark-field">
+                <label for="set-date">Gift Exchange Date</label>
+                <input id="set-date" type="text" class="dark-input" maxlength="60" />
+              </div>
+            </div>
+            <div class="dark-field">
+              <label for="set-note">Welcome Message on User Page</label>
+              <textarea id="set-note" class="dark-textarea" rows="3" maxlength="500"></textarea>
+            </div>
+            <div class="dark-field">
+              <label class="checkbox-inline">
+                <input id="set-open" type="checkbox" checked />
+                Accepting new user submissions on <code>/</code>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-gold">Save Event Settings</button>
+          </form>
+
+          <hr style="border: none; border-top: 1px solid rgba(217,178,95,0.2); margin: 28px 0;" />
+
+          <h3 style="font-family: var(--font-display); font-size: 1.55rem; margin: 0 0 6px; color: var(--gold-bright);">
+            Change Pairings Secret Reveal Code
+          </h3>
+          <p style="margin: 0 0 16px; color: var(--ink-muted); font-size: 0.88rem; max-width: 640px;">
+            Set a custom secret code required whenever the Main Admin wants to unlock and inspect the assigned Secret Santa pairs.
+          </p>
+          <form id="change-reveal-secret-form" style="max-width: 520px;">
+            <div class="dark-field">
+              <label for="secret-admin-password">Your Head Admin Login Password (to authorize)</label>
+              <input id="secret-admin-password" type="password" class="dark-input" placeholder="Enter your Head Admin password" required />
+            </div>
+            <div class="dark-field">
+              <label for="secret-new-code">New Secret Reveal Code (min 4 chars)</label>
+              <input id="secret-new-code" type="password" class="dark-input" placeholder="Choose a memorable secret code" minlength="4" maxlength="80" required />
+            </div>
+            <button type="submit" class="btn btn-crimson btn-sm">Update Secret Reveal Code</button>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD ENTRY MODAL -->
+  <div id="add-entry-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="add-modal-title" style="font-family: var(--font-display); font-size: 1.55rem; margin: 0; color: #fff6e3;">
+          Add Participant Manually
+        </h3>
+        <button id="close-add-modal-btn" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <form id="admin-add-entry-form">
+        <div class="dark-field">
+          <label for="add-full-name">Full Name *</label>
+          <input id="add-full-name" type="text" class="dark-input" required />
+        </div>
+        <div class="dark-field">
+          <label for="add-contact">Email / Contact Handle *</label>
+          <input id="add-contact" type="text" class="dark-input" required />
+        </div>
+        <div class="dark-field">
+          <label for="add-interests">Hobbies / Interests *</label>
+          <input id="add-interests" type="text" class="dark-input" placeholder="e.g. Coffee, Board games, Sci-fi" required />
+        </div>
+        <div class="dark-field">
+          <label for="add-wishlist">Wish List *</label>
+          <textarea id="add-wishlist" class="dark-textarea" rows="2" required></textarea>
+        </div>
+        <div class="dark-field">
+          <label for="add-allergies">Allergies / Avoid</label>
+          <input id="add-allergies" type="text" class="dark-input" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%;">Save Participant</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/js/snow.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

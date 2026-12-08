@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06150f" />
+  <title>North Pole Secret Santa — Gift Profile</title>
+  <link rel="stylesheet" href="/styles/theme.css" />
+  <link rel="stylesheet" href="/styles/user.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <div class="fairy-garland" aria-hidden="true"></div>
+
+    <main class="user-container">
+      <header class="hero-header">
+        <!-- Lightweight vector pine swag, stars & ornaments -->
+        <svg class="hero-garland-art" viewBox="0 0 520 74" fill="none" aria-hidden="true">
+          <path d="M18 12 Q130 44 260 18 Q390 44 502 12" stroke="#2c6f4e" stroke-width="4" stroke-linecap="round"/>
+          <path d="M18 14 Q130 48 260 22 Q390 48 502 14" stroke="#d9b25f" stroke-width="1.4" stroke-dasharray="5 7" stroke-linecap="round"/>
+          <!-- Left Ornament -->
+          <line x1="86" y1="26" x2="86" y2="39" stroke="#d9b25f" stroke-width="1.6"/>
+          <rect x="82" y="37" width="8" height="4" rx="1" fill="#d9b25f"/>
+          <circle cx="86" cy="52" r="12" fill="#b8293d" stroke="#f2d58a" stroke-width="1.4"/>
+          <circle cx="82" cy="48" r="3" fill="#ff9ea9" opacity="0.5"/>
+          <!-- Center Star -->
+          <path d="M260 6 L264 16 L275 16 L266 22 L269 32 L260 26 L251 32 L254 22 L245 16 L256 16 Z" fill="#f2d58a"/>
+          <!-- Inner Left Gold Bauble -->
+          <line x1="176" y1="29" x2="176" y2="41" stroke="#d9b25f" stroke-width="1.5"/>
+          <circle cx="176" cy="50" r="9.5" fill="#d4a644" stroke="#fff2cf" stroke-width="1.2"/>
+          <!-- Inner Right Holly -->
+          <path d="M340 28 C332 22 325 26 329 34 C334 32 337 31 340 28 Z" fill="#2c9c69"/>
+          <path d="M342 28 C350 22 357 26 353 34 C348 32 345 31 342 28 Z" fill="#237a52"/>
+          <circle cx="341" cy="30" r="3.2" fill="#d63a4e"/>
+          <circle cx="337" cy="34" r="2.7" fill="#b8293d"/>
+          <circle cx="345" cy="34" r="2.7" fill="#b8293d"/>
+          <!-- Right Ornament -->
+          <line x1="434" y1="26" x2="434" y2="39" stroke="#d9b25f" stroke-width="1.6"/>
+          <rect x="430" y="37" width="8" height="4" rx="1" fill="#d9b25f"/>
+          <circle cx="434" cy="52" r="12" fill="#18543a" stroke="#f2d58a" stroke-width="1.4"/>
+          <path d="M427 52 L441 52 M434 45 L434 59" stroke="#f2d58a" stroke-width="1.4" opacity="0.75"/>
+          <!-- Twinkle accents -->
+          <circle cx="44" cy="24" r="2" fill="#f2d58a"/>
+          <circle cx="218" cy="14" r="1.8" fill="#f2d58a"/>
+          <circle cx="302" cy="14" r="1.8" fill="#f2d58a"/>
+          <circle cx="476" cy="24" r="2" fill="#f2d58a"/>
+        </svg>
+
+        <span class="eyebrow-pill">
+          <span aria-hidden="true">&#10052;</span>
+          Official North Pole Dispatch
+        </span>
+        <h1 id="event-title" class="display-title">North Pole Secret Santa 2026</h1>
+        <p id="event-note" class="hero-subtitle">
+          Share your hobbies, wish list clues, and allergies below so your Secret Santa can pick something thoughtful. Your match remains strictly secret!
+        </p>
+        <div class="meta-ribbon">
+          <div class="meta-chip">
+            <span aria-hidden="true">&#127873;</span>
+            Budget: <strong id="meta-budget">&#8377;500 only</strong>
+          </div>
+          <div class="meta-chip">
+            <span aria-hidden="true">&#128197;</span>
+            Exchange: <strong id="meta-date">December 29, 2026</strong>
+          </div>
+          <div class="meta-chip">
+            <span aria-hidden="true">&#128274;</span>
+            Matches: <strong>Sealed for Organizers Only</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="letter-card" aria-live="polite">
+        <!-- Lightweight corner holly sprig vector -->
+        <svg class="corner-holly" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M10 34 C12 20 22 14 34 18 C27 25 22 31 10 34 Z" fill="#1d5f42"/>
+          <path d="M22 10 C35 8 44 16 42 28 C34 22 27 18 22 10 Z" fill="#297a56"/>
+          <circle cx="23" cy="22" r="4.5" fill="#c72e44"/>
+          <circle cx="17" cy="27" r="4" fill="#a11b2f"/>
+          <circle cx="28" cy="28" r="4" fill="#b8293d"/>
+          <circle cx="21.5" cy="20.5" r="1.2" fill="#ffd9de"/>
+        </svg>
+
+        <div id="closed-view" class="closed-banner hidden">
+          <div class="eyebrow-pill" style="background: rgba(184, 41, 61, 0.12); color: #9b1d30; border-color: rgba(184, 41, 61, 0.3);">
+            Submissions Paused
+          </div>
+          <h2>Santa's List Is Currently Sealed</h2>
+          <p style="color: var(--ink-dark-muted); max-width: 480px; margin: 0 auto;">
+            The Secret Santa organizers have closed new entries for now. Please reach out to your event host if you still need to join!
+          </p>
+        </div>
+
+        <div id="form-view">
+          <div class="letter-top-row">
+            <div class="letter-heading-wrap">
+              <h2 class="letter-heading">Your Secret Santa Profile</h2>
+              <p class="letter-subheading">
+                Help your mystery gifter craft the perfect surprise—no awkward guessing games.
+              </p>
+            </div>
+            <div class="wax-seal" aria-hidden="true">
+              <span>North</span>
+              <span>Pole</span>
+              <span>&#9733;</span>
+            </div>
+          </div>
+
+          <div class="progress-strip">
+            <div class="progress-label-row">
+              <span>Profile Completeness</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <form id="santa-form" novalidate>
+            <!-- Section 1: Identity -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">1</span>
+                Who Are You?
+              </h3>
+              <div class="field-grid">
+                <div>
+                  <label class="field-label" for="fullName">
+                    Full Name <span class="req-star">*</span>
+                  </label>
+                  <input
+                    id="fullName"
+                    name="fullName"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Maya Lin"
+                    maxlength="100"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label class="field-label" for="preferredName">
+                    Nickname / Preferred Name
+                  </label>
+                  <input
+                    id="preferredName"
+                    name="preferredName"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="What friends call you (optional)"
+                    maxlength="60"
+                  />
+                </div>
+
+                <div>
+                  <label class="field-label" for="contact">
+                    Email or Contact Handle <span class="req-star">*</span>
+                  </label>
+                  <input
+                    id="contact"
+                    name="contact"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="maya@example.com or @handle"
+                    maxlength="160"
+                    required
+                  />
+                  <span class="field-hint">Used only by organizers to prevent duplicates and coordinate delivery.</span>
+                </div>
+
+                <div>
+                  <label class="field-label" for="groupName">
+                    Friend Circle / Team / Department
+                  </label>
+                  <input
+                    id="groupName"
+                    name="groupName"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Design Team, Hostel 4, Cousins"
+                    maxlength="80"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="festive-divider" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 1 L12.3 7.4 L19 8 L13.8 12.2 L15.5 18.8 L10 15.2 L4.5 18.8 L6.2 12.2 L1 8 L7.7 7.4 Z" fill="#d4a644"/>
+              </svg>
+            </div>
+
+            <!-- Section 2: Interests & Vibe -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">2</span>
+                Interests &amp; Gift Vibe
+              </h3>
+
+              <div class="field-grid">
+                <div class="field-full">
+                  <label class="field-label">
+                    Pick Your Favorite Interests <span class="req-star">*</span>
+                  </label>
+                  <div id="interest-chips" class="chip-pool" role="group" aria-label="Interests"></div>
+                  <span class="field-hint">Tap all that fit—or add custom fandoms/hobbies right below.</span>
+                </div>
+
+                <div class="field-full">
+                  <label class="field-label" for="extraInterests">
+                    Specific Hobbies, Fandoms or Obsessions
+                  </label>
+                  <input
+                    id="extraInterests"
+                    name="extraInterests"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Matcha lattes, Studio Ghibli, mechanical keyboards, F1, pottery"
+                    maxlength="300"
+                  />
+                </div>
+
+                <div class="field-full">
+                  <label class="field-label">Preferred Gift Style</label>
+                  <div id="vibe-grid" class="vibe-grid" role="radiogroup" aria-label="Preferred Gift Style"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="festive-divider" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2 V18 M2 10 H18 M4.3 4.3 L15.7 15.7 M15.7 4.3 L4.3 15.7" stroke="#b8293d" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="10" cy="10" r="2.2" fill="#d4a644"/>
+              </svg>
+            </div>
+
+            <!-- Section 3: Wishlist & Clues -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">3</span>
+                Wish List, Allergies &amp; Clues
+              </h3>
+              <div class="field-grid">
+                <div class="field-full">
+                  <label class="field-label" for="wishlist">
+                    Wish List Ideas (2–3 Clues or Links) <span class="req-star">*</span>
+                  </label>
+                  <textarea
+                    id="wishlist"
+                    name="wishlist"
+                    class="parchment-textarea"
+                    placeholder="e.g. A cozy desk lamp, dark-roast whole beans, a nice hardcover fantasy novel, or surprise me!"
+                    maxlength="1000"
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="field-full">
+                  <label class="field-label" for="dislikesAllergies">
+                    Allergies, Dietary Restrictions &amp; Things to Avoid
+                  </label>
+                  <input
+                    id="dislikesAllergies"
+                    name="dislikesAllergies"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Nut allergy, no scented candles, no coffee mugs please!"
+                    maxlength="500"
+                  />
+                </div>
+
+                <div>
+                  <label class="field-label" for="shirtSize">T-Shirt / Hoodie Size</label>
+                  <select id="shirtSize" name="shirtSize" class="parchment-select">
+                    <option value="">Prefer not to say / N/A</option>
+                    <option value="XS">XS</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="field-label" for="favoriteTreat">Favorite Snack or Drink</label>
+                  <input
+                    id="favoriteTreat"
+                    name="favoriteTreat"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Dark chocolate, iced chai, sour gummies"
+                    maxlength="120"
+                  />
+                </div>
+
+                <div>
+                  <label class="field-label" for="favoriteColor">Favorite Colors / Aesthetic</label>
+                  <input
+                    id="favoriteColor"
+                    name="favoriteColor"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="e.g. Forest green, warm neutrals, pastel"
+                    maxlength="60"
+                  />
+                </div>
+
+                <div>
+                  <label class="field-label" for="avoidPairing">Anyone You Shouldn't Get Paired With?</label>
+                  <input
+                    id="avoidPairing"
+                    name="avoidPairing"
+                    type="text"
+                    class="parchment-input"
+                    placeholder="Optional (e.g. partner / sibling name)"
+                    maxlength="120"
+                  />
+                </div>
+
+                <div class="field-full">
+                  <label class="field-label" for="santaNote">Secret Note to Your Santa</label>
+                  <textarea
+                    id="santaNote"
+                    name="santaNote"
+                    class="parchment-textarea"
+                    style="min-height: 70px;"
+                    placeholder="Leave a friendly clue, fun fact, or holiday wish for whoever draws your name..."
+                    maxlength="500"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div id="form-error" class="inline-error hidden" role="alert"></div>
+
+            <div class="submit-bar">
+              <p class="privacy-note">
+                &#128274; <strong>Strict Secrecy:</strong> Participants cannot view anyone else's answers or Secret Santa matches on this site.
+              </p>
+              <button id="submit-btn" type="submit" class="btn btn-crimson">
+                <span aria-hidden="true">&#10024;</span>
+                Seal &amp; Submit My Profile
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="receipt-view" class="receipt-card hidden">
+          <!-- Lightweight festive gift illustration -->
+          <svg class="receipt-art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="44" fill="#143627" stroke="#d4a644" stroke-width="2"/>
+            <rect x="24" y="42" width="48" height="30" rx="5" fill="#b8293d"/>
+            <rect x="21" y="34" width="54" height="11" rx="3" fill="#d63a4e"/>
+            <rect x="44" y="34" width="8" height="38" fill="#f2d58a"/>
+            <path d="M48 34 C41 24 31 24 33 32 C35 35 42 35 48 34 Z" fill="#f2d58a"/>
+            <path d="M48 34 C55 24 65 24 63 32 C61 35 54 35 48 34 Z" fill="#f2d58a"/>
+            <circle cx="22" cy="22" r="2.2" fill="#f2d58a"/>
+            <circle cx="75" cy="25" r="2" fill="#f2d58a"/>
+          </svg>
+
+          <div class="eyebrow-pill" style="background: rgba(44, 156, 105, 0.14); color: #165e3d; border-color: rgba(44, 156, 105, 0.35);">
+            &#10004; Profile Sealed in North Pole Vault
+          </div>
+          <h2 class="letter-heading" style="margin-top: 12px;">You're Officially In!</h2>
+          <p style="color: var(--ink-dark-muted); max-width: 500px; margin: 0 auto;">
+            Your preferences are saved for the Secret Santa organizers. Your mystery match stays hidden here—the organizers will send you your assignment once the draw happens!
+          </p>
+
+          <div class="receipt-code-box">
+            <span>Confirmation Receipt</span>
+            <strong id="receipt-code">NP-XXXX</strong>
+          </div>
+
+          <div class="receipt-summary">
+            <dl id="receipt-details"></dl>
+          </div>
+
+          <button id="submit-another-btn" type="button" class="btn btn-crimson">
+            Submit Another Person's Entry
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Made for festive holiday cheer &bull; Keep your wishlist secret! &#127876;</span>
+    </footer>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/js/snow.js"></script>
+  <script src="/js/user.js"></script>
+</body>
+</html>

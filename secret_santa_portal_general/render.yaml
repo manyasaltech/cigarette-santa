@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: secret-santa-portal
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_INVITE_CODE
+        generateValue: true
+      - key: SUB_ADMIN_INVITE_CODE
+        generateValue: true
+      - key: PAIRINGS_SECRET_CODE
+        generateValue: true

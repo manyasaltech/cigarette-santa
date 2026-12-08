@@ -1,0 +1,17 @@
+{
+  "name": "secret-santa-portal",
+  "version": "1.0.0",
+  "description": "Festive Secret Santa website with a public user intake page and a 5-admin capped dashboard with junk filtering and random pairing.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run_tests.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
